@@ -1,0 +1,16 @@
+{
+  "SESSION_SECRET": "3c3076d6-dac6-46ac-97ab-ef869f4142c6",
+  "VCAP_SERVICES": {
+    "connectivity": [
+      {
+        "name": "sapaiservice",
+        "credentials": {
+          "clientid": "sb-a6003176-0eb3-454e-93d2-bc7f907c6c1c!b122111|aicore!b540",
+          "clientsecret": "af95acdc-d733-491d-ba72-9f0f551aa1b4$L3nCQyR58pyluKAsiy3HHA-DT77DVgkQPda2kx_6WjI=",
+          "url": "https://api.ai.prod.eu-central-1.aws.ml.hana.ondemand.com",
+          "token_service_url": "https://k1hz6cyng7289g98.authentication.eu10.hana.ondemand.com/oauth/token"
+        }
+      }
+    ]
+  }
+}

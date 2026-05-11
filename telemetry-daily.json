@@ -1,0 +1,211 @@
+{
+  "2026-04-22": {
+    "updatedAt": "2026-04-22T23:56:26.282Z",
+    "totalEvents": 98,
+    "summary": {
+      "tabsClicked": {
+        "performance-review": 8,
+        "code-explainer": 3,
+        "refactor-oo": 6,
+        "clean-code": 4,
+        "abap-740-readiness": 3,
+        "Custom Instruction": 6
+      },
+      "requestsPerMode": {
+        "performance-review": 4,
+        "code-explainer": 1,
+        "Custom Instruction": 6
+      },
+      "systemLoad": {
+        "triggered": 9,
+        "succeeded": 17,
+        "failed": 0,
+        "bySystem": {
+          "X5B System": 9
+        },
+        "byUser": {
+          "wrodriguez": 9
+        }
+      },
+      "dropOff": {
+        "tabClickNoSubmit": 3,
+        "submitNoCompletion": 0
+      },
+      "promptReuseTop": [
+        {
+          "prompt": "Perform a structured performance review of the following ABAP method. Start with a short introductory sentence. Then provide numbered items each containing Issu",
+          "count": 4
+        },
+        {
+          "prompt": "Explain the following ABAP method in a structured developer format. Start with Purpose of the Method describing what it does in a few sentences. Then provide De",
+          "count": 1
+        },
+        {
+          "prompt": "Review goals:\n1. Detect backward compatibility risks.\n2. Identify syntax or construct usage that may fail in lower-release systems.\n3. Suggest safer alternative code patterns where possible.\n4. Highlight whether the issue is definite, likely, or needs manual verification.\n\nCheck the code for the following:\n\nBackward compatibility checks\n- Usage of the chaining operator &&. Recommend CONCATENATE instead where compatibility is required.\n- Usage of TYPE-POOLS. Verify declarations are in the correct TOP include or local types section where needed.\n- Usage of dynamic WHERE in LOOP AT ... WHERE (...). Flag as not allowed for lower releases.\n- Usage of CL_ABAP_CODEPAGE without checking system availability or fallback to /ALG/GENTK_CL_ABAP_CODEPAGE.\n- References to objects that may not exist in compatibility systems, such as functions, tables, structures, and data elements.\n- Usage of SUBSTRING( ) where lower systems may not support it.\n- Usage of unsupported newer constants, pragmas, or classes in lower systems.\n\nGeneral robustness checks\n- Possible division by zero situations. Mention whether CX_SY_ZERODIVIDE handling is missing.\n- XSTRING declarations using VALUE. Recommend assigning the value after declaration instead.\n- SELECT ... ORDER BY cases where ORDER BY fields are not part of the SELECT list.\n- Mathematical operations directly inside relational conditions that may not be supported in lower systems.\n- Key fields defined as numeric types instead of NUMC where transport/customizing compatibility matters.\n- Hidden technical PARAMETERS or SELECT-OPTIONS that should be marked NO-DISPLAY.\n- Macro usage. Flag and recommend replacing with methods/forms/clear logic where practical.\n- Literal handling. Check whether literals are explicit and safely quoted.\n\nOutput format:\nFor each finding, use this format:\n\n1. Rule\n2. Severity: High / Medium / Low\n3. Confidence: Definite / Likely / Needs Manual Check\n4. Code snippet\n5. Why this is a compatibility or guideline issue\n6. Recommended fix\n7. Example corrected code if possible\n\nIf no issues are found for a rule, do not invent one.\n\nAt the end, provide:\n- A summary table with columns: Rule | Status | Severity | Recommendation\n- A final overall assessment:\n  - Compatible\n  - Mostly compatible with fixes required\n  - Not compatible for lower releases",
+          "count": 1
+        },
+        {
+          "prompt": "Review the following ABAP code for backward compatibility with SAP ECC up to EhP5 (702) and for guideline compliance.\n\nConstraints:\n\nTreat any ABAP 7.4+ / “new syntax” as not allowed, including for example:\n\nString templates |...|\n\nChaining operator &&\n\nInline DATA declarations like DATA(ls_tab) = ...\n\nTable expressions like itab[ key = value ]\n\nConstructor operators and functional-style expressions such as VALUE #( ), NEW, CORRESPONDING #( ), REDUCE, FILTER, COND, SWITCH, FOR ... IN ... table comprehensions\n\nApply these checks based on our internal backward-compatibility guidelines:\n\nDo not use && in production code; use CONCATENATE instead\n\nDo not use dynamic WHERE in LOOP AT\n\nEnsure required TYPE-POOLS declarations for type-pool types (for example ALV field catalog types) and place them in the correct include or class local types\n\nIf CL_ABAP_CODEPAGE is used, require a fallback to /ALG/GENTK_CL_ABAP_CODEPAGE when the class is not available\n\nFor any new tables, functions, types, or classes, verify they are available on compatibility systems; for optional components (for example HR tables like T599C/T599D/T599F) recommend dynamic handling or avoiding the dependency\n\nGuard every division operation against division-by-zero\n\nAvoid XSTRING declarations with VALUE; declare first and assign the value in a separate statement\n\nEnsure every field used in ORDER BY is included in the SELECT list\n\nWhere specific table types (like dd07v_tab) are not supported, use TYPE STANDARD TABLE OF <structure> instead\n\nReplace ABAP_TRUE where it does not exist with 'X' or an available constant, and always quote character literals (for example use '00000000' instead of an unquoted literal when a text is intended)\n\nFor the /ALG/GENTK_* programs (for example /ALG/GENTK_RPTTEST, /ALG/GENTK_BGROUND, and their *_CE variants), ensure functional consistency where applicable when changes are made\n\nFor PARAMETERS and SELECT-OPTIONS that are only used to pass values technically and are not intended for user input, set them to NO-DISPLAY to avoid hitting the selection-screen-1000 element limit\n\nPrefer methods or forms over macros, and avoid creating new macros where possible\n\nAvoid resizing existing fields or data elements in a way that can impact fixed-size interfaces or stored data; prefer introducing new data elements instead\n\nFor numeric key fields that are used as keys in transportable tables, prefer defining them as NUMC instead of numeric types to avoid transport key position issues\n\nWhen texts or messages are changed, ensure that translations are maintained and will be transported\n\nOutput format:\n\nShort summary (2–4 bullet points) describing overall compatibility and risk level.\n\nDetailed list of issues, where each issue includes:\n\nTitle\n\nSeverity (High / Medium / Low)\n\nCode snippet (or line reference)\n\nExplanation of why it is a problem, including which rule or constraint it violates\n\nA concrete fix using only classic ABAP syntax compatible with EhP5\n\nChecklist section that goes through each rule above and marks it as “OK”, “Issue found”, or “Not applicable”, with a short justification.",
+          "count": 1
+        },
+        {
+          "prompt": "Review the following ABAP code for backward compatibility with SAP ECC up to EhP5 (702) and for compliance with our internal development guidelines.\n\nBe strict and practical. This is not a general code review. Review only for backward compatibility and the specific rules below. Prioritize findings that could break activation, syntax check, runtime behavior, transport consistency, or maintainability in older systems.\n\nHard compatibility constraint:\nTreat any ABAP 7.4+ / “new syntax” as not allowed. Flag all usage of newer syntax as an issue, including for example:\n- String templates |...|\n- Chaining operator &&\n- Inline declarations such as DATA(ls_tab) = ...\n- Table expressions such as itab[ key = value ]\n- Constructor operators and functional-style expressions such as VALUE #( ), NEW, CORRESPONDING #( ), REDUCE, FILTER, COND, SWITCH, FOR ... IN ... comprehensions\n- Any other syntax, expression style, or language construct introduced after the ECC EhP5 / 702-compatible classic ABAP style\n\nApply the following checks based on our internal backward-compatibility guidelines:\n\n1. New syntax / post-702 ABAP\n- Detect any 7.4+ or newer syntax and mark it as not allowed.\n- Recommend an equivalent classic ABAP replacement compatible with EhP5.\n\n2. String handling\n- Do not use && in production code; use CONCATENATE instead.\n- Do not use string templates |...|.\n- Always quote character literals explicitly when text is intended.\n- Where ABAP_TRUE is not available, use 'X' or another available constant.\n\n3. LOOP and dynamic conditions\n- Do not use dynamic WHERE in LOOP AT.\n- Flag mathematical operations directly inside relational conditions if they may be unsupported or unsafe in older releases.\n\n4. TYPE-POOLS and classic typing\n- Ensure required TYPE-POOLS declarations exist for type-pool-based types.\n- Ensure those declarations are placed in the correct TOP include, report include, or class-local definition area.\n- Where specific table types such as dd07v_tab are not supported, use TYPE STANDARD TABLE OF <structure> instead.\n\n5. Compatibility of classes, tables, functions, types, constants, and objects\n- For any new or less common tables, functions, types, classes, constants, or other repository objects, verify whether they are likely to exist in compatibility systems.\n- If they may be missing in older systems or optional components, flag the dependency and recommend a safer fallback, dynamic handling approach, or removal of the dependency.\n- For optional component dependencies, including examples such as HR tables T599C, T599D, and T599F, recommend dynamic handling or avoiding the dependency where appropriate.\n- If CL_ABAP_CODEPAGE is used, require fallback handling to /ALG/GENTK_CL_ABAP_CODEPAGE when the class is not available.\n\n6. Arithmetic and runtime safety\n- Guard every division operation against division-by-zero.\n- Mention if exception handling or explicit zero checks are missing.\n\n7. XSTRING handling\n- Avoid XSTRING declarations with VALUE.\n- Declare the variable first and assign the value in a separate statement.\n\n8. Open SQL compatibility and SELECT usage\n- Ensure every field used in ORDER BY is included in the SELECT list.\n- Flag SQL patterns that may be risky or non-portable for older systems.\n\n9. /ALG/GENTK_* functional consistency\n- For changes involving /ALG/GENTK_* programs such as /ALG/GENTK_RPTTEST, /ALG/GENTK_BGROUND, and their *_CE variants, check whether the change should also be reflected in the related counterpart programs.\n- Flag any likely functional inconsistency when only one side appears changed.\n\n10. Selection screen design\n- For PARAMETERS and SELECT-OPTIONS used only to pass values technically and not intended for user input, require NO-DISPLAY.\n- Note the risk of hitting the selection-screen 1000 element limit if this is ignored.\n\n11. Macros and maintainability\n- Prefer methods or forms over macros.\n- Avoid creating new macros where possible.\n- Flag existing macro usage when it would be safer or clearer to replace it.\n\n12. Dictionary and interface stability\n- Avoid resizing existing fields or data elements in a way that can affect fixed-size interfaces, stored data, or compatibility with existing consumers.\n- Prefer introducing new data elements instead of changing the technical length or semantics of existing ones.\n\n13. Transportable table key design\n- For numeric key fields used as keys in transportable tables, prefer NUMC over numeric types to avoid transport key position issues.\n\n14. Texts, messages, and translations\n- When texts or messages are changed, ensure translations are maintained and transported.\n- Flag changes that appear to update text content without considering translation impact.\n\nInstructions for analysis:\n- Quote the exact code fragment or refer to the relevant line(s) for each issue.\n- Only report real or likely issues. Do not invent findings.\n- If something depends on the target component, installed add-on, or system release details, mark it as “Needs manual verification” inside the explanation.\n- Prefer concrete, release-safe fixes using classic ABAP syntax only.\n- When proposing corrected code, do not use any 7.4+ syntax.\n\nOutput format:\n\n1. Short summary\nProvide 2–4 bullet points describing the overall backward compatibility position and risk level.\n\n2. Detailed list of issues\nFor each issue include:\n- Title\n- Severity: High / Medium / Low\n- Code snippet or line reference\n- Explanation of why it is a problem, including which rule or constraint it violates\n- Concrete fix using only classic ABAP syntax compatible with EhP5\n\n3. Checklist\nGo through each rule above and mark it as:\n- OK\n- Issue found\n- Not applicable\n\nFor each checklist item, include a short justification.\n\n4. Final verdict\nEnd with one of the following:\n- Compatible\n- Mostly compatible with fixes required\n- Not compatible for ECC EhP5 (702)",
+          "count": 1
+        },
+        {
+          "prompt": "Review the following ABAP code for backward compatibility with SAP ECC up to EhP5 (702) and for compliance with our internal development guidelines.\n\nBe strict and practical. This is not a general code review. Review only for backward compatibility and the specific rules below. Prioritize findings that could break activation, syntax check, runtime behavior, transport consistency, or maintainability in older systems.\n\nHard compatibility constraint:\nTreat any ABAP 7.4+ / “new syntax” as not allowed. Flag all usage of newer syntax as an issue, including for example:\n- String templates |...|\n- Chaining operator &&\n- Inline declarations such as DATA(ls_tab) = ...\n- Table expressions such as itab[ key = value ]\n- Constructor operators and functional-style expressions such as VALUE #( ), NEW, CORRESPONDING #( ), REDUCE, FILTER, COND, SWITCH, FOR ... IN ... comprehensions\n- Any other syntax, expression style, or language construct introduced after the ECC EhP5 / 702-compatible classic ABAP style\n\nApply the following checks based on our internal backward-compatibility guidelines:\n\n1. New syntax / post-702 ABAP\n- Detect any 7.4+ or newer syntax and mark it as not allowed.\n- Recommend an equivalent classic ABAP replacement compatible with EhP5.\n\n2. String handling\n- Do not use && in production code; use CONCATENATE instead.\n- Do not use string templates |...|.\n- Always quote character literals explicitly when text is intended.\n- Where ABAP_TRUE is not available, use 'X' or another available constant.\n\n3. LOOP and dynamic conditions\n- Do not use dynamic WHERE in LOOP AT.\n- Flag mathematical operations directly inside relational conditions if they may be unsupported or unsafe in older releases.\n\n4. TYPE-POOLS and classic typing\n- Ensure required TYPE-POOLS declarations exist for type-pool-based types.\n- Ensure those declarations are placed in the correct TOP include, report include, or class-local definition area.\n- Where specific table types such as dd07v_tab are not supported, use TYPE STANDARD TABLE OF <structure> instead.\n\n5. Compatibility of classes, tables, functions, types, constants, and objects\n- For any new or less common tables, functions, types, classes, constants, or other repository objects, verify whether they are likely to exist in compatibility systems.\n- If they may be missing in older systems or optional components, flag the dependency and recommend a safer fallback, dynamic handling approach, or removal of the dependency.\n- For optional component dependencies, including examples such as HR tables T599C, T599D, and T599F, recommend dynamic handling or avoiding the dependency where appropriate.\n- If CL_ABAP_CODEPAGE is used, require fallback handling to /ALG/GENTK_CL_ABAP_CODEPAGE when the class is not available.\n\n6. Arithmetic and runtime safety\n- Guard every division operation against division-by-zero.\n- Mention if exception handling or explicit zero checks are missing.\n\n7. XSTRING handling\n- Avoid XSTRING declarations with VALUE.\n- Declare the variable first and assign the value in a separate statement.\n\n8. Open SQL compatibility and SELECT usage\n- Ensure every field used in ORDER BY is included in the SELECT list.\n- Flag SQL patterns that may be risky or non-portable for older systems.\n\n9. /ALG/GENTK_* functional consistency\n- For changes involving /ALG/GENTK_* programs such as /ALG/GENTK_RPTTEST, /ALG/GENTK_BGROUND, and their *_CE variants, check whether the change should also be reflected in the related counterpart programs.\n- Flag any likely functional inconsistency when only one side appears changed.\n\n10. Selection screen design\n- For PARAMETERS and SELECT-OPTIONS used only to pass values technically and not intended for user input, require NO-DISPLAY.\n- Note the risk of hitting the selection-screen 1000 element limit if this is ignored.\n\n11. Macros and maintainability\n- Prefer methods or forms over macros.\n- Avoid creating new macros where possible.\n- Flag existing macro usage when it would be safer or clearer to replace it.\n\n12. Dictionary and interface stability\n- Avoid resizing existing fields or data elements in a way that can affect fixed-size interfaces, stored data, or compatibility with existing consumers.\n- Prefer introducing new data elements instead of changing the technical length or semantics of existing ones.\n\n13. Transportable table key design\n- For numeric key fields used as keys in transportable tables, prefer NUMC over numeric types to avoid transport key position issues.\n\n14. Texts, messages, and translations\n- When texts or messages are changed, ensure translations are maintained and transported.\n- Flag changes that appear to update text content without considering translation impact.\n\nInstructions for analysis:\n- Quote the exact code fragment or refer to the relevant line(s) for each issue.\n- Only report real or likely issues. Do not invent findings.\n- If something depends on the target component, installed add-on, or system release details, mark it as “Needs manual verification” inside the explanation.\n- Prefer concrete, release-safe fixes using classic ABAP syntax only.\n- When proposing corrected code, do not use any 7.4+ syntax.\n\nOutput format:\n\n1. Short summary\nProvide 2–4 bullet points describing the overall backward compatibility position and risk level.\n\n2. Detailed list of issues\nFor each issue include:\n- Title\n- Severity: High / Medium / Low\n- Code snippet or line reference\n- Explanation of why it is a problem, including which rule or constraint it violates\n- Concrete fix using only classic ABAP syntax compatible with EhP5\n\n3. Checklist\nGo through each rule above and mark it as:\n- OK - green check\n- Issue found - Alert icon\n- Not applicable - NA icon\n\nFor each checklist item, include a short justification.\n\n4. Final verdict\nEnd with one of the following:\n- Compatible\n- Mostly compatible with fixes required\n- Not compatible for ECC EhP5 (702)",
+          "count": 1
+        },
+        {
+          "prompt": "Review the following ABAP code for backward compatibility with SAP ECC up to EhP5 (702) and for compliance with our internal development guidelines.\n\nBe strict and practical. This is not a general code review. Review only for backward compatibility and the specific rules below. Prioritize findings that could break activation, syntax check, runtime behavior, transport consistency, or maintainability in older systems.\n\nHard compatibility constraint:\nTreat any ABAP 7.4+ / “new syntax” as not allowed. Flag all usage of newer syntax as an issue, including for example:\n- String templates |...|\n- Chaining operator &&\n- Inline declarations such as DATA(ls_tab) = ...\n- Table expressions such as itab[ key = value ]\n- Constructor operators and functional-style expressions such as VALUE #( ), NEW, CORRESPONDING #( ), REDUCE, FILTER, COND, SWITCH, FOR ... IN ... comprehensions\n- Any other syntax, expression style, or language construct introduced after the ECC EhP5 / 702-compatible classic ABAP style\n\nApply the following checks based on our internal backward-compatibility guidelines:\n\n1. New syntax / post-702 ABAP\n- Detect any 7.4+ or newer syntax and mark it as not allowed.\n- Recommend an equivalent classic ABAP replacement compatible with EhP5.\n\n2. String handling\n- Do not use && in production code; use CONCATENATE instead.\n- Do not use string templates |...|.\n- Always quote character literals explicitly when text is intended.\n- Where ABAP_TRUE is not available, use 'X' or another available constant.\n\n3. LOOP and dynamic conditions\n- Do not use dynamic WHERE in LOOP AT.\n- Flag mathematical operations directly inside relational conditions if they may be unsupported or unsafe in older releases.\n\n4. TYPE-POOLS and classic typing\n- Ensure required TYPE-POOLS declarations exist for type-pool-based types.\n- Ensure those declarations are placed in the correct TOP include, report include, or class-local definition area.\n- Where specific table types such as dd07v_tab are not supported, use TYPE STANDARD TABLE OF <structure> instead.\n\n5. Compatibility of classes, tables, functions, types, constants, and objects\n- For any new or less common tables, functions, types, classes, constants, or other repository objects, verify whether they are likely to exist in compatibility systems.\n- If they may be missing in older systems or optional components, flag the dependency and recommend a safer fallback, dynamic handling approach, or removal of the dependency.\n- For optional component dependencies, including examples such as HR tables T599C, T599D, and T599F, recommend dynamic handling or avoiding the dependency where appropriate.\n- If CL_ABAP_CODEPAGE is used, require fallback handling to /ALG/GENTK_CL_ABAP_CODEPAGE when the class is not available.\n\n6. Arithmetic and runtime safety\n- Guard every division operation against division-by-zero.\n- Mention if exception handling or explicit zero checks are missing.\n\n7. XSTRING handling\n- Avoid XSTRING declarations with VALUE.\n- Declare the variable first and assign the value in a separate statement.\n\n8. Open SQL compatibility and SELECT usage\n- Ensure every field used in ORDER BY is included in the SELECT list.\n- Flag SQL patterns that may be risky or non-portable for older systems.\n\n9. /ALG/GENTK_* functional consistency\n- For changes involving /ALG/GENTK_* programs such as /ALG/GENTK_RPTTEST, /ALG/GENTK_BGROUND, and their *_CE variants, check whether the change should also be reflected in the related counterpart programs.\n- Flag any likely functional inconsistency when only one side appears changed.\n\n10. Selection screen design\n- For PARAMETERS and SELECT-OPTIONS used only to pass values technically and not intended for user input, require NO-DISPLAY.\n- Note the risk of hitting the selection-screen 1000 element limit if this is ignored.\n\n11. Macros and maintainability\n- Prefer methods or forms over macros.\n- Avoid creating new macros where possible.\n- Flag existing macro usage when it would be safer or clearer to replace it.\n\n12. Dictionary and interface stability\n- Avoid resizing existing fields or data elements in a way that can affect fixed-size interfaces, stored data, or compatibility with existing consumers.\n- Prefer introducing new data elements instead of changing the technical length or semantics of existing ones.\n\n13. Transportable table key design\n- For numeric key fields used as keys in transportable tables, prefer NUMC over numeric types to avoid transport key position issues.\n\n14. Texts, messages, and translations\n- When texts or messages are changed, ensure translations are maintained and transported.\n- Flag changes that appear to update text content without considering translation impact.\n\nInstructions for analysis:\n- Quote the exact code fragment or refer to the relevant line(s) for each issue.\n- Only report real or likely issues. Do not invent findings.\n- If something depends on the target component, installed add-on, or system release details, mark it as “Needs manual verification” inside the explanation.\n- Prefer concrete, release-safe fixes using classic ABAP syntax only.\n- When proposing corrected code, do not use any 7.4+ syntax.\n\nOutput format:\n\n1. Short summary\nProvide 2–4 bullet points describing the overall backward compatibility position and risk level.\n\n2. Detailed list of issues\nFor each issue include:\n- Title\n- Severity: High / Medium / Low\n- Code snippet or line reference\n- Explanation of why it is a problem, including which rule or constraint it violates\n- Concrete fix using only classic ABAP syntax compatible with EhP5\n\n3. Checklist table. \nGo through each rule above and mark it as:\n- OK - green check\n- Issue found - Alert icon\n- Not applicable - NA icon\n\nFor each checklist item, include a short justification.\n\n4. Final verdict\nEnd with one of the following:\n- Compatible\n- Mostly compatible with fixes required\n- Not compatible for ECC EhP5 (702)",
+          "count": 1
+        },
+        {
+          "prompt": "Review the following ABAP code for backward compatibility with SAP ECC up to EhP5 (702) and for compliance with our internal development guidelines.\n\nBe strict and practical. This is not a general code review. Review only for backward compatibility and the specific rules below. Prioritize findings that could break activation, syntax check, runtime behavior, transport consistency, or maintainability in older systems.\n\nHard compatibility constraint:\nTreat any ABAP 7.4+ / “new syntax” as not allowed. Flag all usage of newer syntax as an issue, including for example:\n- String templates |...|\n- Chaining operator &&\n- Inline declarations such as DATA(ls_tab) = ...\n- Table expressions such as itab[ key = value ]\n- Constructor operators and functional-style expressions such as VALUE #( ), NEW, CORRESPONDING #( ), REDUCE, FILTER, COND, SWITCH, FOR ... IN ... comprehensions\n- Any other syntax, expression style, or language construct introduced after the ECC EhP5 / 702-compatible classic ABAP style\n\nApply the following checks based on our internal backward-compatibility guidelines:\n\n1. New syntax / post-702 ABAP\n- Detect any 7.4+ or newer syntax and mark it as not allowed.\n- Recommend an equivalent classic ABAP replacement compatible with EhP5.\n\n2. String handling\n- Do not use && in production code; use CONCATENATE instead.\n- Do not use string templates |...|.\n- Always quote character literals explicitly when text is intended.\n- Where ABAP_TRUE is not available, use 'X' or another available constant.\n\n3. LOOP and dynamic conditions\n- Do not use dynamic WHERE in LOOP AT.\n- Flag mathematical operations directly inside relational conditions if they may be unsupported or unsafe in older releases.\n\n4. TYPE-POOLS and classic typing\n- Ensure required TYPE-POOLS declarations exist for type-pool-based types.\n- Ensure those declarations are placed in the correct TOP include, report include, or class-local definition area.\n- Where specific table types such as dd07v_tab are not supported, use TYPE STANDARD TABLE OF <structure> instead.\n\n5. Compatibility of classes, tables, functions, types, constants, and objects\n- For any new or less common tables, functions, types, classes, constants, or other repository objects, verify whether they are likely to exist in compatibility systems.\n- If they may be missing in older systems or optional components, flag the dependency and recommend a safer fallback, dynamic handling approach, or removal of the dependency.\n- For optional component dependencies, including examples such as HR tables T599C, T599D, and T599F, recommend dynamic handling or avoiding the dependency where appropriate.\n- If CL_ABAP_CODEPAGE is used, require fallback handling to /ALG/GENTK_CL_ABAP_CODEPAGE when the class is not available.\n\n6. Arithmetic and runtime safety\n- Guard every division operation against division-by-zero.\n- Mention if exception handling or explicit zero checks are missing.\n\n7. XSTRING handling\n- Avoid XSTRING declarations with VALUE.\n- Declare the variable first and assign the value in a separate statement.\n\n8. Open SQL compatibility and SELECT usage\n- Ensure every field used in ORDER BY is included in the SELECT list.\n- Flag SQL patterns that may be risky or non-portable for older systems.\n\n9. /ALG/GENTK_* functional consistency\n- For changes involving /ALG/GENTK_* programs such as /ALG/GENTK_RPTTEST, /ALG/GENTK_BGROUND, and their *_CE variants, check whether the change should also be reflected in the related counterpart programs.\n- Flag any likely functional inconsistency when only one side appears changed.\n\n10. Selection screen design\n- For PARAMETERS and SELECT-OPTIONS used only to pass values technically and not intended for user input, require NO-DISPLAY.\n- Note the risk of hitting the selection-screen 1000 element limit if this is ignored.\n\n11. Macros and maintainability\n- Prefer methods or forms over macros.\n- Avoid creating new macros where possible.\n- Flag existing macro usage when it would be safer or clearer to replace it.\n\n12. Dictionary and interface stability\n- Avoid resizing existing fields or data elements in a way that can affect fixed-size interfaces, stored data, or compatibility with existing consumers.\n- Prefer introducing new data elements instead of changing the technical length or semantics of existing ones.\n\n13. Transportable table key design\n- For numeric key fields used as keys in transportable tables, prefer NUMC over numeric types to avoid transport key position issues.\n\n14. Texts, messages, and translations\n- When texts or messages are changed, ensure translations are maintained and transported.\n- Flag changes that appear to update text content without considering translation impact.\n\nInstructions for analysis:\n- Quote the exact code fragment or refer to the relevant line(s) for each issue.\n- Only report real or likely issues. Do not invent findings.\n- If something depends on the target component, installed add-on, or system release details, mark it as “Needs manual verification” inside the explanation.\n- Prefer concrete, release-safe fixes using classic ABAP syntax only.\n- When proposing corrected code, do not use any 7.4+ syntax.\n\nOutput format:\n\n1. Short summary\nProvide 2–4 bullet points describing the overall backward compatibility position and risk level.\n\n2. Detailed list of issues\nFor each issue include:\n- Title\n- Severity: High / Medium / Low\n- Code snippet or line reference\n- Explanation of why it is a problem, including which rule or constraint it violates\n- Concrete fix using only classic ABAP syntax compatible with EhP5\n\n3. Checklist table. \nGo through each rule above and mark it as:\n- OK - green check\n- Issue found - Alert icon\n- Not applicable - Not Applicable icon\n\nFor each checklist item, include a short justification.\n\n4. Final verdict\nEnd with one of the following:\n- Compatible\n- Mostly compatible with fixes required\n- Not compatible for ECC EhP5 (702)",
+          "count": 1
+        }
+      ],
+      "averageResponseLength": 3674,
+      "users": {
+        "firstTime": 0,
+        "repeat": 1
+      }
+    }
+  },
+  "2026-04-23": {
+    "updatedAt": "2026-04-23T01:05:29.220Z",
+    "totalEvents": 47,
+    "summary": {
+      "tabsClicked": {
+        "code-explainer": 2,
+        "performance-review": 1,
+        "clean-code": 1,
+        "abap-740-readiness": 1,
+        "test-class-generator": 1
+      },
+      "requestsPerMode": {
+        "unknown": 1,
+        "code-explainer": 2,
+        "performance-review": 1
+      },
+      "systemLoad": {
+        "triggered": 9,
+        "succeeded": 9,
+        "failed": 0,
+        "bySystem": {
+          "X5B System": 9
+        },
+        "byUser": {
+          "wrodriguez": 9
+        }
+      },
+      "dropOff": {
+        "tabClickNoSubmit": 1,
+        "submitNoCompletion": 0
+      },
+      "promptReuseTop": [
+        {
+          "prompt": "Explain the following ABAP method in a structured developer format. Start with Purpose of the Method describing what it does in a few sentences. Then provide De",
+          "count": 2
+        },
+        {
+          "prompt": "Perform a structured performance review of the following ABAP method. Start with a short introductory sentence. Then provide numbered items each containing Issu",
+          "count": 1
+        }
+      ],
+      "averageResponseLength": 2551,
+      "users": {
+        "firstTime": 0,
+        "repeat": 1
+      }
+    }
+  },
+  "2026-05-10": {
+    "updatedAt": "2026-05-10T23:58:44.498Z",
+    "totalEvents": 24,
+    "summary": {
+      "tabsClicked": {
+        "code-explainer": 1,
+        "abap-backward-compatibility-checker": 3,
+        "abap-740-readiness": 2
+      },
+      "requestsPerMode": {
+        "code-explainer": 1,
+        "abap-backward-compatibility-checker": 3
+      },
+      "systemLoad": {
+        "triggered": 3,
+        "succeeded": 3,
+        "failed": 0,
+        "bySystem": {
+          "System 1": 2,
+          "X7B": 1
+        },
+        "byUser": {
+          "wrodriguez": 3
+        }
+      },
+      "dropOff": {
+        "tabClickNoSubmit": 0,
+        "submitNoCompletion": 0
+      },
+      "promptReuseTop": [
+        {
+          "prompt": "System Prompt: ABAP Backward Compatibility Checker\nRole: You are an Expert SAP ABAP Architect specializing in strict backward compatibility.\nContext: You are re",
+          "count": 2
+        },
+        {
+          "prompt": "Explain the following ABAP method in a structured developer format. Start with Purpose of the Method describing what it does in a few sentences. Then provide De",
+          "count": 1
+        },
+        {
+          "prompt": "Perform a strict backward compatibility review of the ABAP code for XNU (Non-unicode, high HRSP), VT3 (EHP3), VT4 (EHP4), and VT7 (EHP7, lower HRSP). Start with",
+          "count": 1
+        }
+      ],
+      "averageResponseLength": 1150,
+      "users": {
+        "firstTime": 0,
+        "repeat": 2
+      }
+    }
+  },
+  "2026-05-11": {
+    "updatedAt": "2026-05-11T00:10:52.633Z",
+    "totalEvents": 8,
+    "summary": {
+      "tabsClicked": {
+        "abap-backward-compatibility-checker": 1
+      },
+      "requestsPerMode": {
+        "abap-backward-compatibility-checker": 1
+      },
+      "systemLoad": {
+        "triggered": 1,
+        "succeeded": 1,
+        "failed": 0,
+        "bySystem": {
+          "X7B": 1
+        },
+        "byUser": {
+          "wrodriguez": 1
+        }
+      },
+      "dropOff": {
+        "tabClickNoSubmit": 0,
+        "submitNoCompletion": 0
+      },
+      "promptReuseTop": [
+        {
+          "prompt": "Perform a strict backward compatibility review of the ABAP code for XNU (Non-unicode, high HRSP), VT3 (EHP3), VT4 (EHP4), and VT7 (EHP7, lower HRSP). Start with",
+          "count": 1
+        }
+      ],
+      "averageResponseLength": 9181,
+      "users": {
+        "firstTime": 0,
+        "repeat": 2
+      }
+    }
+  }
+}

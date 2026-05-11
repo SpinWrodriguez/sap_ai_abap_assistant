@@ -1,0 +1,53 @@
+_schema-version: '3.1'
+ID: sap-abap-ai-generator
+version: 0.0.1
+modules:
+  - name: sap-abap-ai-generator-app
+    type: nodejs
+    path: .
+    parameters:
+      disk-quota: 1024M
+      memory: 1024M
+      buildpack: nodejs_buildpack
+      command: node server.js
+      routes:
+        - route: spinifexit-abap-ai-generator.${default-domain}
+    build-parameters:
+      builder: custom
+      commands:
+        - npm install
+        - npm run build
+      ignore:
+        - node_modules/
+        - .git/
+        - .vscode/
+        - mta_archives/
+        - README.md
+        - default-env.json
+    requires:
+      - name: sap-abap-ai-generator-destination   
+resources:
+  # Destination Service for AWS KDB and SAP AI Core
+  - name: sap-abap-ai-generator-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+      config:
+        HTML5Runtime_enabled: false
+        init_data:
+          instance:
+            existing_destinations_policy: ignore
+            destinations:
+              - Name: sapaiservice
+                Description: SAP AI Core Service
+                URL: https://api.ai.prod.eu-central-1.aws.ml.hana.ondemand.com
+                Type: HTTP
+                ProxyType: Internet
+                Authentication: OAuth2ClientCredentials
+                clientId: "sb-a6003176-0eb3-454e-93d2-bc7f907c6c1c!b122111|aicore!b540"
+                clientSecret: "af95acdc-d733-491d-ba72-9f0f551aa1b4$L3nCQyR58pyluKAsiy3HHA-DT77DVgkQPda2kx_6WjI="
+                tokenServiceURL: https://k1hz6cyng7289g98.authentication.eu10.hana.ondemand.com/oauth/token
+                Content-Type: application/json
+                AI-Resource-Group: default
+                path: /v2/inference/deployments/d9d3d64879df0b88/chat/completions?api-version=2023-05-15
